@@ -60,10 +60,7 @@ jobs:
             mkdir -p "$SDK_DIR/tools/bin"
             REAL_SDKMANAGER="$(find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f | head -n 1)"
             test -n "$REAL_SDKMANAGER"
-            cat > "$SDK_DIR/tools/bin/sdkmanager" <<EOF
-#!/usr/bin/env bash
-exec "$REAL_SDKMANAGER" "\$@"
-EOF
+            printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$REAL_SDKMANAGER" > "$SDK_DIR/tools/bin/sdkmanager"
             chmod +x "$SDK_DIR/tools/bin/sdkmanager"
             "$SDK_DIR/tools/bin/sdkmanager" --sdk_root="$SDK_DIR" --version
           fi
