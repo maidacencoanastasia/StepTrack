@@ -43,8 +43,6 @@ jobs:
             ~/.buildozer
             .buildozer
           key: buildozer-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
-          restore-keys: |
-            buildozer-${{ runner.os }}-
 
       - name: Prepare Android SDK (API 35 and build-tools 35.0.1)
         run: |
