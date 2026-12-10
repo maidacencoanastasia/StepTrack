@@ -48,7 +48,7 @@ jobs:
       - name: Prepare Android SDK (API 35 and build-tools 35.0.1)
         run: |
           SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
-          if [ ! -x "$SDK_DIR/build-tools/35.0.1/aidl" ] || [ ! -d "$SDK_DIR/platforms/android-35" ]; then
+          if [ ! -x "$SDK_DIR/build-tools/35.0.1/aidl" ] || [ ! -d "$SDK_DIR/platforms/android-35" ] || [ ! -x "$SDK_DIR/tools/bin/sdkmanager" ]; then
             mkdir -p "$SDK_DIR"
             SDKMANAGER="${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools/latest/bin/sdkmanager"
             yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses > /dev/null || true
@@ -58,7 +58,14 @@ jobs:
               "build-tools;35.0.1" \
               "platforms;android-35"
             mkdir -p "$SDK_DIR/tools/bin"
-            ln -sf "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" "$SDK_DIR/tools/bin/sdkmanager"
+            REAL_SDKMANAGER="$(find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f | head -n 1)"
+            test -n "$REAL_SDKMANAGER"
+            cat > "$SDK_DIR/tools/bin/sdkmanager" <<EOF
+#!/usr/bin/env bash
+exec "$REAL_SDKMANAGER" "\$@"
+EOF
+            chmod +x "$SDK_DIR/tools/bin/sdkmanager"
+            "$SDK_DIR/tools/bin/sdkmanager" --sdk_root="$SDK_DIR" --version
           fi
 
       - name: Build Debug APK
