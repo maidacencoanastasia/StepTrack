@@ -13,6 +13,9 @@ version = 2.0
 
 requirements = python3,kivy,pyjnius,sqlite3
 
+p4a.branch = develop
+p4a.commit = 9205f9f4ba8596f55dd2842750b42f3b5729ca2f
+
 orientation = portrait
 fullscreen = 0
 
