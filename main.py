@@ -192,7 +192,7 @@ class BarChart(Widget):
     def draw(self, *args):
         self.canvas.clear()
 
-        if not self.values:
+        if not self.values or self.width <= 0 or self.height <= 0:
             return
 
         maximum = max(max(self.values), 1)

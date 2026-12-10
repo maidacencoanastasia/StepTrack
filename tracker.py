@@ -184,6 +184,10 @@ class StepTracker:
             Context.SENSOR_SERVICE
         )
 
+        if self.manager is None:
+
+            return "Senzor indisponibil"
+
         sensor = self.manager.getDefaultSensor(
             Sensor.TYPE_STEP_COUNTER
         )

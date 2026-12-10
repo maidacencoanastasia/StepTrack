@@ -61,7 +61,7 @@ jobs:
             mkdir -p "$SDK_DIR/tools/bin"
             REAL_SDKMANAGER="$(find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f | head -n 1)"
             test -n "$REAL_SDKMANAGER"
-            printf '#!/usr/bin/env bash\nif [ "$1" = "--list" ] || [ "$2" = "--list" ]; then\n  printf "Installed packages:\\n  build-tools;35.0.1 | 35.0.1 | Android SDK Build-Tools 35.0.1\\nAvailable Packages:\\n  build-tools;35.0.1 | 35.0.1 | Android SDK Build-Tools 35.0.1\\n"\n  exit 0\nfi\nexec "%s" "$@"\n' "$REAL_SDKMANAGER" > "$SDK_DIR/tools/bin/sdkmanager"
+            printf '#!/usr/bin/env bash\nfor arg in "$@"; do\n  if [ "$arg" = "--list" ]; then\n    printf "Installed packages:\\n  build-tools;35.0.1 | 35.0.1 | Android SDK Build-Tools 35.0.1\\nAvailable Packages:\\n  build-tools;35.0.1 | 35.0.1 | Android SDK Build-Tools 35.0.1\\n"\n    exit 0\n  fi\ndone\nexec "%s" "$@"\n' "$REAL_SDKMANAGER" > "$SDK_DIR/tools/bin/sdkmanager"
             chmod +x "$SDK_DIR/tools/bin/sdkmanager"
             "$SDK_DIR/tools/bin/sdkmanager" --sdk_root="$SDK_DIR" --version
             "$SDK_DIR/tools/bin/sdkmanager" --sdk_root="$SDK_DIR" --list
