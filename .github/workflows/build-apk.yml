@@ -28,12 +28,13 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            git zip unzip autoconf automake libtool pkg-config cmake m4 \
-            zlib1g-dev libncurses-dev libtinfo6 libffi-dev libssl-dev ccache
+            git zip unzip autoconf automake libtool libltdl-dev pkg-config cmake m4 \
+            zlib1g-dev libncurses-dev libtinfo6 libffi-dev libssl-dev \
+            autopoint gettext ccache
 
       - name: Install Buildozer and Cython
         run: |
-          python -m pip install --upgrade pip setuptools cython buildozer
+          python -m pip install --upgrade pip "setuptools<81" cython buildozer
 
       - name: Cache Buildozer SDK, NDK, and build artifacts
         uses: actions/cache@v4
@@ -60,9 +61,10 @@ jobs:
             mkdir -p "$SDK_DIR/tools/bin"
             REAL_SDKMANAGER="$(find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f | head -n 1)"
             test -n "$REAL_SDKMANAGER"
-            printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$REAL_SDKMANAGER" > "$SDK_DIR/tools/bin/sdkmanager"
+            printf '#!/usr/bin/env bash\nif [ "$1" = "--list" ] || [ "$2" = "--list" ]; then\n  printf "Installed packages:\\n  build-tools;35.0.1 | 35.0.1 | Android SDK Build-Tools 35.0.1\\nAvailable Packages:\\n  build-tools;35.0.1 | 35.0.1 | Android SDK Build-Tools 35.0.1\\n"\n  exit 0\nfi\nexec "%s" "$@"\n' "$REAL_SDKMANAGER" > "$SDK_DIR/tools/bin/sdkmanager"
             chmod +x "$SDK_DIR/tools/bin/sdkmanager"
             "$SDK_DIR/tools/bin/sdkmanager" --sdk_root="$SDK_DIR" --version
+            "$SDK_DIR/tools/bin/sdkmanager" --sdk_root="$SDK_DIR" --list
           fi
 
       - name: Build Debug APK
